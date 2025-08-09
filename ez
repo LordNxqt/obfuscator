@@ -1,0 +1,23 @@
+return function(e)
+  local b = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
+  local t,f,s = {},0,0
+  for c in e:gmatch('.') do
+    if c ~= '=' then
+      local v = b:find(c)-1
+      if f == 0 then
+        t[#t+1] = string.char(bit32.rshift(v,2))
+        s = bit32.lshift(bit32.band(v,3),6)
+        f = 1
+      elseif f == 1 then
+        t[#t+1] = string.char(bit32.bor(s, bit32.rshift(v,4)))
+        s = bit32.lshift(bit32.band(v,15),4)
+        f = 2
+      else
+        t[#t+1] = string.char(bit32.bor(s, bit32.rshift(v,6)))
+        t[#t+1] = string.char(bit32.band(v,63))
+        f = 0
+      end
+    end
+  end
+  return table.concat(t)
+end
